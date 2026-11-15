@@ -7,13 +7,14 @@ String[] moods = {
   "Energetic", "Energetic", "Energetic", "Energetic",
   "Passion", "Energetic", "Chill",
   "Energetic", "Chill", "Energetic", "Chill",
-  "Love", "Sad"
+  "Love", "Sad", "Warm", "Dreamy", "Energetic", "Energetic", "Energetic", "Energetic", 
+  "Energetic", "Happy", "Energetic"
 };
 
 Flower[] flowers;
 
 void setup() {
-  size(900, 700);
+  size(900, 900);
 
   flowers = new Flower[moods.length];
 
