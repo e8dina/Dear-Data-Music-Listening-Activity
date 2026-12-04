@@ -1,0 +1,159 @@
+// Dear Data 100. Each row of listening.csv is one listening observation.
+final int columns = 18;
+final int flowerSpacing = 36;
+final int rowSpacing = 48;
+final int firstFlowerX = 44;
+final int firstFlowerY = 90;
+final int legendX = 698;
+final int legendY = 90;
+final int legendSpacing = 31;
+
+final color ink = #352642;
+final color paper = #F5EFFA;
+final color panelColour = #EBDEF4;
+
+String[] moodNames = {
+  "Passion", "Warm", "Happy", "Sad", "Energetic",
+  "Dreamy", "Love", "Jealousy", "Chill"
+};
+color[] moodColours = {
+  #B82C3F, #D66C24, #E9BD34, #244777, #408052,
+  #7D59A5, #DD78A0, #242525, #7CBBDD
+};
+
+TrackFlower[] flowers;
+int[] moodCounts = new int[moodNames.length];
+PFont bodyFont;
+PFont titleFont;
+
+void setup() {
+  size(975, 618);
+  surface.setTitle("Dear Data 100 | My Listening Garden");
+  bodyFont = createFont("DejaVuSans-Bold.ttf", 14);
+  titleFont = createFont("DejaVuSans-Bold.ttf", 42);
+  loadFlowers();
+}
+
+void loadFlowers() {
+  Table diary = loadTable("listening.csv", "header");
+  flowers = new TrackFlower[diary.getRowCount()];
+
+  int index = 0;
+  int week = -1;
+  int positionInWeek = 0;
+  int gardenRow = -1;
+  for (TableRow row : diary.rows()) {
+    // A new diary week always starts on its own row.
+    if (row.getInt("Week") != week) {
+      week = row.getInt("Week");
+      positionInWeek = 0;
+      gardenRow++;
+    } else if (positionInWeek % columns == 0) {
+      gardenRow++;
+    }
+
+    float x = firstFlowerX + (positionInWeek % columns) * flowerSpacing;
+    float y = firstFlowerY + gardenRow * rowSpacing;
+    TrackFlower flower = new TrackFlower(row, x, y);
+    flowers[index] = flower;
+    if (flower.moodIndex >= 0) {
+      moodCounts[flower.moodIndex]++;
+    }
+    positionInWeek++;
+    index++;
+  }
+}
+
+void draw() {
+  background(paper);
+  textAlign(LEFT, BASELINE);
+  textFont(titleFont);
+  fill(ink);
+  text("MY LISTENING GARDEN", 32, 58);
+  textFont(bodyFont);
+
+  for (TrackFlower flower : flowers) {
+    flower.display();
+  }
+
+  drawMoodKey();
+}
+
+void drawMoodKey() {
+  noStroke();
+  fill(panelColour);
+  rect(legendX, 46, 245, 369, 15);
+  fill(ink);
+  textSize(17);
+  text("Mood key", legendX + 17, 70);
+  textSize(14);
+
+  for (int i = 0; i < moodNames.length; i++) {
+    int y = legendY + i * legendSpacing;
+    drawBloom(legendX + 24, y, moodColours[i], 0.55f);
+    fill(ink);
+    text(moodNames[i], legendX + 42, y + 5);
+    textAlign(RIGHT, BASELINE);
+    text(moodCounts[i], legendX + 222, y + 5);
+    textAlign(LEFT, BASELINE);
+  }
+
+}
+
+// The same six-petal symbol appears in the garden and mood key.
+void drawBloom(float x, float y, color petals, float scaleFactor) {
+  pushMatrix();
+  translate(x, y);
+  scale(scaleFactor);
+  noStroke();
+  fill(petals);
+  for (int i = 0; i < 6; i++) {
+    ellipse(0, -7, 9, 12);
+    rotate(TWO_PI / 6);
+  }
+  fill(#F6D784);
+  ellipse(0, 0, 7, 7);
+  popMatrix();
+}
+
+// One TrackFlower object stores and displays one listening observation.
+class TrackFlower {
+  final String track;
+  final String artist;
+  final String genre;
+  final String mood;
+  final String date;
+  final int week;
+  final int moodIndex;
+  final color petalColour;
+  final float x;
+  final float y;
+
+  TrackFlower(TableRow row, float x, float y) {
+    track = row.getString("Track");
+    artist = row.getString("Artist");
+    genre = row.getString("Genre");
+    mood = row.getString("Mood");
+    date = row.getString("Date");
+    week = row.getInt("Week");
+    this.x = x;
+    this.y = y;
+
+    moodIndex = findMoodIndex();
+    petalColour = moodIndex >= 0 ? moodColours[moodIndex] : #7B8279;
+  }
+
+  int findMoodIndex() {
+    for (int i = 0; i < moodNames.length; i++) {
+      if (mood.equalsIgnoreCase(moodNames[i])) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  void display() {
+    drawBloom(x, y, petalColour, 1);
+  }
+
+}
