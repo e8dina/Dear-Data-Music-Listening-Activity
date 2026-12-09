@@ -19,7 +19,7 @@ String[] moodNames = {
   "Dreamy", "Love", "Jealousy", "Chill"
 };
 color[] moodColours = {
-  #B82C3F, #D66C24, #E9BD34, #244777, #408052,
+  #f0356d, #ff9869, #fae396, #3496ba, #92d4ad,
   #7D59A5, #DD78A0, #242525, #7CBBDD
 };
 
